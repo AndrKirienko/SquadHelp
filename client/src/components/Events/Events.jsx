@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import React, { Component } from 'react';
+import React, { useState } from 'react';
 import { connect } from 'react-redux';
 import withRouter from '../../hocs/withRouter';
 import NotFound from '../NotFound/NotFound';
@@ -10,59 +10,47 @@ import EventsList from './EventsList/EventsList';
 
 const { CUSTOMER } = CONSTANTS;
 
-class Events extends Component {
-  constructor (props) {
-    super(props);
-    this.state = {
-      isCreate: false,
-      editingEvent: null,
-      editingIndex: null,
-    };
-  }
+const Events = props => {
+  const [isCreate, setIsCreate] = useState(false);
+  const [editingEvent, setEditingEvent] = useState(null);
+  const [editingIndex, setEditingIndex] = useState(null);
 
-  toggleCreate = () => {
-    this.setState(prevState => ({
-      isCreate: !prevState.isCreate,
-    }));
+  const { role } = props.userStore.data;
+
+  const toggleCreate = () => {
+    setIsCreate(prev => !prev);
   };
 
-  editEvent = (event, index) => {
-    this.setState({
-      isCreate: true,
-      editingEvent: event,
-      editingIndex: index,
-    });
+  const editEvent = (event, index) => {
+    setIsCreate(true);
+    setEditingEvent(event);
+    setEditingIndex(index);
   };
 
-  render () {
-    const { role } = this.props.userStore.data;
-    return role === CUSTOMER ? (
-      <div className={styles.eventsContainer}>
-        <button
-          onClick={this.toggleCreate}
-          className={classNames(
-            styles.toggleEventBtn,
-            this.state.isCreate ? 'fa-solid fa-arrow-left' : 'far fa-edit'
-          )}
-          title={
-            this.state.isCreate ? 'Return to the events' : 'Create an event'
-          }
-        ></button>
-        {this.state.isCreate ? (
-          <EventsForm
-            event={this.state.editingEvent}
-            index={this.state.editingIndex}
-            onBack={this.toggleCreate}
-          />
-        ) : (
-          <EventsList onEdit={this.editEvent} />
+  return role === CUSTOMER ? (
+    <div className={styles.eventsContainer}>
+      <button
+        onClick={toggleCreate}
+        className={classNames(
+          styles.toggleEventBtn,
+          isCreate ? 'fa-solid fa-arrow-left' : 'far fa-edit'
         )}
-      </div>
-    ) : (
-      <NotFound />
-    );
-  }
-}
+        title={isCreate ? 'Return to the events' : 'Create an event'}
+      ></button>
+      {isCreate ? (
+        <EventsForm
+          event={editingEvent}
+          index={editingIndex}
+          onBack={toggleCreate}
+        />
+      ) : (
+        <EventsList onEdit={editEvent} />
+      )}
+    </div>
+  ) : (
+    <NotFound />
+  );
+};
 
 const mapStateToProps = state => {
   const { userStore } = state;

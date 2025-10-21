@@ -1,40 +1,31 @@
-import React, { Component } from 'react';
+import React, { useEffect, useState } from 'react';
 import styles from './CountNotification.module.sass';
 
-class CountNotification extends Component {
-  constructor (props) {
-    super(props);
-    this.state = {
-      notificationCount: 0,
+const CountNotification = () => {
+  const [notificationCount, setNotificationCount] = useState(0);
+
+  useEffect(() => {
+    const countNotification = () => {
+      const storedEvents = JSON.parse(localStorage.getItem('events')) || [];
+      const count = storedEvents.filter(
+        event => event.notificationAlerts
+      ).length;
+      setNotificationCount(count > 0 ? count : 0);
+      setNotificationCount(count >= 9999 ? 9999 : count);
     };
-  }
+    const timer = setInterval(countNotification, 1000);
+    countNotification();
 
-  componentDidMount () {
-    this.timerInterval = setInterval(this.countNotification, 1000);
-  }
+    return () => clearInterval(timer);
+  }, []);
 
-  componentWillUnmount () {
-    clearInterval(this.timerInterval);
-  }
-
-  countNotification = () => {
-    const storedEvents = JSON.parse(localStorage.getItem('events')) || [];
-    const count = storedEvents.filter(event => event.notificationAlerts).length;
-    this.setState({ notificationCount: count > 0 ? count : 0 });
-    this.setState({ notificationCount: count >= 9999 ? 9999 : count });
-  };
-
-  render () {
-    const { notificationCount } = this.state;
-
-    return notificationCount !== 0 ? (
-      <span className={styles.countMarkerContainer}>
-        <span className={styles.countMarker}>
-          <span>{notificationCount}</span>
-        </span>
+  return notificationCount !== 0 ? (
+    <span className={styles.countMarkerContainer}>
+      <span className={styles.countMarker}>
+        <span>{notificationCount}</span>
       </span>
-    ) : null;
-  }
-}
+    </span>
+  ) : null;
+};
 
 export default CountNotification;

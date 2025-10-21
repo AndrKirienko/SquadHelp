@@ -1,77 +1,77 @@
-import React, { Component, createContext } from 'react';
+import React, { createContext, useState, useEffect, useCallback } from 'react';
 import { calculateTimers } from '../../../utils/calculateTimers';
 import { updateNotification } from '../../../utils/updateNotification';
 
-export const TimerContext = createContext();
+export const TimerContext = createContext(null);
 
-export class TimerProvider extends Component {
-  constructor (props) {
-    super(props);
-    this.state = {
-      timers: {},
-      events: [],
-    };
-  }
+export const TimerProvider = ({ children }) => {
+  const [events, setEvents] = useState([]);
+  const [timers, setTimers] = useState({});
 
-  componentDidMount () {
+  useEffect(() => {
     const storedEvents = JSON.parse(localStorage.getItem('events')) || [];
     storedEvents.sort(
       (current, next) => new Date(current.datetime) - new Date(next.datetime)
     );
-    this.setState({ events: storedEvents });
+    setEvents(storedEvents);
 
-    this.timerInterval = setInterval(() => {
-      this.updateTimers();
+    const timerInterval = setInterval(() => {
+      updateTimers();
     }, 1000);
-  }
 
-  componentWillUnmount () {
-    clearInterval(this.timerInterval);
-    this.clearAllData();
-  }
-  clearAllData = () => {
+    return () => {
+      clearInterval(timerInterval);
+      clearAllData();
+    };
+  }, []);
+
+  const clearAllData = useCallback(() => {
     localStorage.clear();
-    this.setState({ events: [], timers: {} });
-  };
+    setEvents([]);
+    setTimers({});
+  }, []);
 
-  updateTimers = () => {
-    const { events } = this.state;
-    const currentTimers = calculateTimers(events);
-    const updatedEvents = updateNotification(events);
+  const updateTimers = useCallback(() => {
+    setEvents(currentEvents => {
+      const currentTimers = calculateTimers(currentEvents);
+      const updatedEvents = updateNotification(currentEvents);
+      localStorage.setItem('events', JSON.stringify(updatedEvents));
+      setTimers(currentTimers);
 
-    localStorage.setItem('events', JSON.stringify(updatedEvents));
-    this.setState({ events: updatedEvents, timers: currentTimers });
-  };
+      return updatedEvents;
+    });
+  }, []);
 
-  deleteEvent = index => {
-    const { events } = this.state;
-    const updatedEvents = events.filter((_, i) => i !== index);
-    localStorage.setItem('events', JSON.stringify(updatedEvents));
-    this.setState({ events: updatedEvents });
-  };
+  const deleteEvent = useCallback(index => {
+    setEvents(currentEvents => {
+      const updatedEvents = currentEvents.filter((_, i) => i !== index);
+      localStorage.setItem('events', JSON.stringify(updatedEvents));
+      return updatedEvents;
+    });
+  }, []);
 
-  clearNotification = index => {
-    const { events } = this.state;
-    const updatedEvents = events.map((event, i) =>
-      i === index ? { ...event, notificationAlerts: false } : event
-    );
-    localStorage.setItem('events', JSON.stringify(updatedEvents));
-    this.setState({ events: updatedEvents });
-  };
+  const clearNotification = useCallback(index => {
+    setEvents(currentEvents => {
+      const updatedEvents = currentEvents.map((event, i) =>
+        i === index ? { ...event, notificationAlerts: false } : event
+      );
+      localStorage.setItem('events', JSON.stringify(updatedEvents));
 
-  render () {
-    return (
-      <TimerContext.Provider
-        value={{
-          timers: this.state.timers,
-          events: this.state.events,
-          deleteEvent: this.deleteEvent,
-          clearNotification: this.clearNotification,
-          clearAllData: this.clearAllData,
-        }}
-      >
-        {this.props.children}
-      </TimerContext.Provider>
-    );
-  }
-}
+      return updatedEvents;
+    });
+  }, []);
+
+  return (
+    <TimerContext.Provider
+      value={{
+        timers,
+        events,
+        deleteEvent,
+        clearNotification,
+        clearAllData,
+      }}
+    >
+      {children}
+    </TimerContext.Provider>
+  );
+};
