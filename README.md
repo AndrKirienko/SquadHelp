@@ -6,6 +6,7 @@ The commercial work on top of that starter is the main engineering story: role-b
 
 <img width="1920" height="1080" alt="04338cd3-ff05-4adf-b0f5-62cb29d9ec75" src="https://github.com/user-attachments/assets/b60e6a5b-ba7b-4efc-b074-8837b943d747" />
 <img width="1920" height="1080" alt="83af2686-39a5-4e4b-8e4a-29e51c54708e" src="https://github.com/user-attachments/assets/4af6bd57-c1f3-48b3-a69d-d13841274c59" />
+
 ## Stack
 
 | Layer | Technologies |
