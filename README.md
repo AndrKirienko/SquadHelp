@@ -1,165 +1,74 @@
-# **SQUADHELP**
+# SquadHelp
 
+SquadHelp is a naming-contest marketplace. Customers launch paid contests for a company name, tagline, or logo. Creators browse active contests and submit offers. A moderator reviews offers before customers see them. Users chat in real time, rate completed work, and cash out.
 
-### Project Starting
+This repository started as a training clone of the SquadHelp product. The commercial work on top of that starter is the main engineering story: role-based workflows, a chat rewrite from MongoDB to PostgreSQL, JWT refresh tokens, logging, and product pages delivered against a specification.
+<img width="1920" height="1080" alt="04338cd3-ff05-4adf-b0f5-62cb29d9ec75" src="https://github.com/user-attachments/assets/b60e6a5b-ba7b-4efc-b074-8837b943d747" />
+<img width="1920" height="1080" alt="83af2686-39a5-4e4b-8e4a-29e51c54708e" src="https://github.com/user-attachments/assets/4af6bd57-c1f3-48b3-a69d-d13841274c59" />
+## Stack
 
-Commands are run in the main project folder:
-</br>
+| Layer | Technologies |
+|---|---|
+| Frontend | React 18, Vite, React Router 6, Redux Toolkit, Formik, Yup, Sass, Socket.IO client |
+| Backend | Node.js, Express, Sequelize, Socket.IO, Multer, JWT, bcrypt, Nodemailer, Winston |
+| Databases | PostgreSQL 15 for users, contests, offers, payments, and chats; MongoDB kept for the NoSQL query task |
+| Auth | Access JWT + refresh JWT in an httpOnly cookie |
+| Infra | Docker Compose for client, API, Postgres, and Mongo |
 
-#### 1. Command for creating images and running containers:
-```shell
-$ docker compose -f docker-compose-dev.yaml up --build
-```
+## Features
 
-The client part of the application was launched at [http://localhost:5000](http://localhost:5000). </br> The server side was launched at [http://localhost:3000](http://localhost:3000).
+- Three roles: `customer`, `creator`, `moderator`
+- Multi-step contest creation with mock card payment
+- Creator dashboard with contest filters
+- Moderator queue for offer approval or rejection
+- Real-time chat: dialogs, favorites, blacklist, catalogs
+- Socket notifications for offers, ratings, and messages
+- How It Works page, customer Events page, avatar and contest file uploads
+- Winston error logs with daily backup
 
-To connect PostgresSQL databases in development mode, you need to write configuration data in .env. An example can be found in the file at `/server/.env-example`.
+## What I did
 
-|Variable|Value|
-|-----|:----:|
-|DB_PASSWORD_DEV|password|
-|DB_PASSWORD_TEST|admin|
-|DB_PASSWORD_PROD|admin|
+I implemented the specification tasks on top of the existing marketplace.
 
-To connect MongoDB databases in development mode, the necessary configurations are available in the file located at `server/src/config/mongoConfig.json`.
+The hardest piece was rewriting chat from MongoDB to PostgreSQL. The original chat stored conversations as documents with nested participant, blacklist, and favorite arrays. I designed a normalized SQL schema (`Conversations`, `ConversationsParticipants`, `Messages`, `Catalogs`, `CatalogsConversations`), wrote the ERD, replaced Mongoose controllers with Sequelize queries, and kept Socket.IO for live messages. Chat tables later moved into Sequelize migrations.
 
-All tasks should be checked in the main branch, except for the Db No-SQL task.
-</br>
+I also added the moderator role end to end:
 
----
-</br>
+- Postgres enum migration and seed user
+- `moderatorStatus` on offers
+- paginated `/offers` review UI
+- customers only see offers with status `resolve`
+- email notification on approve/reject
 
-### JWT Configs
-You need to set the file .env
-|Variable|Value|
-|-----|:----:|
-|ACCESS_TOKEN_SECRET|asdasdasd4as5d4as8d7a8sd4as65d4a8sd7asd4as56d4|
-|REFRESH_TOKEN_SECRET|f7a4d9s2a8d5a7s4d6a9s8d4a7sd5a4a8sd7a5d4s6a9d3|
+Other completed work:
 
-### User Authorization
+- JWT refresh flow: access token + refresh cookie, `/refresh` rotation, Axios retry
+- secrets moved from source files into environment variables
+- How It Works marketing page and customer Events page
+- SQL and Mongo query tasks
+- server error logging with scheduled log rotation
+- seed users and contest form dictionaries
+- class components gradually moved to functional components
 
-|Role|Email Address|Password|
-|-----|:----:|:----:|
-|Customer|customer@gmail.com|Q!werty123456|
-|Creator|creator@gmail.com|Q!werty123456|
-|Moderator|moderator@gmail.com|Q!werty123456|
+## Recruiter highlights
 
-</br>
+- Document-to-relational migration of a live feature, with schema design and query rewrite
+- Role-based access control across API, UI, and registration rules
+- Session hardening: short-lived access JWT, refresh cookie, client interceptor
+- Full-stack delivery against a written TZ: layout, React pages, SQL/NoSQL, Node logging, fullstack features
+- Real-time layer kept intact while the persistence model changed
 
----
-</br>
+## Demo accounts
 
-### Fixing Bugs
+Password for all seed users: `Q!werty123456`
 
+| Role | Email |
+|---|---|
+| Customer | `customer@gmail.com` |
+| Creator | `creator@gmail.com` |
+| Moderator | `moderator@gmail.com` |
 
-Library updates are displayed in the `update-libraries` branch.
+## Run locally
 
-Uninstalling of unused libraries is displayed in the `usinstall-unused-packeges` branch.
-
-Refactoring and bug fixes are displayed in the `refactor-client` and `refactor-server` branches.
-
-</br>
-
----
-</br>
-
-### Layout
-
-The “How It Works” page is displayed at [http://localhost:5000/howItWorks](http://localhost:5000/howItWorks) or in the main menu under the Contests item. It is written in the component located at `client/scr/components/HowItWorks/HowItWorks.jsx`.
-
-`page-how-it-works` branch
-
-</br>
-
----
-</br>
-
-### React
-
-#### 1. Events
-
-Added dynamic branding that is displayed only for the customer role. Displayed at [http://localhost:5000/events](http://localhost:5000/events) or in the user menu. The registered component is located at `client/src/components/Events/Events.jsx`.
-
-`page-events` branch
-
-#### 2. Button Group
-
-The ButtonGroup component located at [http://localhost:5000/startContest/nameContest](http://localhost:5000/startContest/nameContest) for the customer role. The component is written in `client/src/components/ContestForm/DomainOptions/DomainOptions.jsx`.
-
-`btn-group-nameContest` branch
-
-</br>
-
----
-</br>
-
-### Queries
-
-#### 1. Db No-SQL
-
-Queries are located at the `server/src/queries/queries.mongodb.js` path.
-
-In order to check the functionality of requests, you need to switch to the `moderator-role` branch and run the following code in the console:
-
-```shell
-docker exec -it exam-freshcode-server-dev-1 npm install mongoose@7.6.5
-```
-
-
-
-#### 2. Db SQL
-
-Queries are located at the `server/src/queries/queries.pgsql` path.
-
-
-`queries` branch
-
-</br>
-
----
-</br>
-
-
-### Node.js
-
-Added error logging to the folder at `server/src/logs`.
-
-In the file at `server/src/utils/logBackup.js'`, on line 63, you can change the schedule for the quick check. By default, errors are wrapped every day at 6 AM, but you can modify it to run every minute.
-
-```
-schedule.scheduleJob('* * * * *', () => {
-  transformAndBackupFile();
-});
-```
-Logged errors will be displayed in the file at `server/src/logs/backup`.
-
-
-`logger` branch
-
-</br>
-
----
-</br>
-
-### Fullstack
-
-#### 1. Moderator Role
-
-The moderator's confirmation of offers can be found at [http://localhost:5000/offers](http://localhost:5000/offers) or in the user menu.
-
-The result of the mailing in development mode can be seen in the server console. After confirming or rejecting an offer, the console will display the "Preview URL:",  where you can see the message body.
-
-`moderator-role` branch
-
-#### 2. Chats
-
-The database schema is located in the folder at `server/src/devDocs`.
-
-To create a database for chats, you need to run all the queries in the file at `server/src/queries/chatsQueries.pgsql`.
-
-`chats` branch
-
-
-
-
-
+```bash
+docker compose -f docker-compose-dev.yaml up --build
