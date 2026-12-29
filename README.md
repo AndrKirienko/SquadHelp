@@ -52,14 +52,6 @@ Other completed work:
 - seed users and contest form dictionaries
 - class components gradually moved to functional components
 
-## Recruiter highlights
-
-- Document-to-relational migration of a live feature, with schema design and query rewrite
-- Role-based access control across API, UI, and registration rules
-- Session hardening: short-lived access JWT, refresh cookie, client interceptor
-- Full-stack delivery against a written TZ: layout, React pages, SQL/NoSQL, Node logging, fullstack features
-- Real-time layer kept intact while the persistence model changed
-
 ## Demo accounts
 
 Password for all seed users: `Q!werty123456`
